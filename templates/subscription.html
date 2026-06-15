@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Scheduled Commute Plans - RideShare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pricing-card {
+        transition: all 0.3s;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    .pricing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .pricing-header {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    .popular-plan {
+        border: 2px solid #2575fc;
+        position: relative;
+    }
+    .popular-badge {
+        position: absolute;
+        top: -10px;
+        right: 20px;
+        background: #2575fc;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    .feature-list {
+        list-style: none;
+        padding: 0;
+    }
+    .feature-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .feature-list li:last-child {
+        border-bottom: none;
+    }
+    .feature-list li i {
+        margin-right: 10px;
+        color: #2575fc;
+    }
+    .schedule-badge {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 5px 10px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+        display: inline-block;
+        font-size: 0.8rem;
+    }
+    .membership-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        text-align: center;
+    }
+    .time-slot {
+        background-color: #e9f5ff;
+        border-radius: 5px;
+        padding: 8px;
+        margin: 5px 0;
+        font-size: 0.9rem;
+    }
+    .location-info {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .plan-duration {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Your Scheduled Commute Plans</h1>
+        <p class="lead">Subscribe for guaranteed rides on your regular schedule with fixed timings and locations</p>
+    </div>
+    
+    {% if user_subscription %}
+    <div class="alert alert-success text-center">
+        <h4><i class="fas fa-id-card me-2"></i>Active Plan: {{ user_subscription.plan.name }}</h4>
+        <p class="mb-2">Valid until {{ user_subscription.end_date|date:"F d, Y" }}</p>
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            <a href="{% url 'manage_schedule' %}" class="btn btn-primary">
+                <i class="fas fa-calendar-alt me-2"></i>Manage Schedule
+            </a>
+            <a href="{% url 'membership_card' %}" class="btn btn-info">
+                <i class="fas fa-qrcode me-2"></i>View Membership Pass
+            </a>
+            <a href="{% url 'cancel_subscription' %}" class="btn btn-outline-danger">
+                Cancel Subscription
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="row g-4">
+        <!-- Basic Plan -->
+        <div class="col-md-4">
+            <div class="pricing-card h-100">
+                <div class="pricing-header">
+                    <h3>Basic Commuter</h3>
+                    <h2>$49/mo</h2>
+                    <p>Billed every 30 days</p>
+                </div>
+                <div class="pricing-body p-4">
+                    <div class="plan-duration">
+                        <i class="fas fa-calendar-week me-2"></i>5 days/week • 4 weeks
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong><i class="fas fa-arrow-up me-1"></i>Pickup:</strong>
+                                <div>7:30 AM</div>
+                                <div class="location-info">Downtown Station</div>
+                            </div>
+                            <div>
+                                <strong><i class="fas fa-arrow-down me-1"></i>Drop-off:</strong>
+                                <div>6:15 PM</div>
+                                <div class="location-info">Tech Park Campus</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list mt-3">
+                        <li><i class="fas fa-check"></i> 10 scheduled rides/week</li>
+                        <li><i class="fas fa-check"></i> Fixed timing (±10 min window)</li>
+                        <li><i class="fas fa-check"></i> 2 emergency rides/month</li>
+                        <li><i class="fas fa-check"></i> Standard support</li>
+                    </ul>
+                    
+                    <div class="membership-card mt-3">
+                        <h6><i class="fas fa-id-card me-2"></i>Membership Includes:</h6>
+                        <p>Basic digital pass<br>
+                        Ride history tracking<br>
+                        Email support</p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user_subscription and user_subscription.plan.name == "Basic Commuter" %}
+                                <button class="btn btn-outline-primary" disabled>Current Plan</button>
+                            {% else %}
+                                <button class="btn btn-primary subscribe-btn" data-plan-id="1">
+                                    Subscribe Now
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'register' %}?next={% url 'subscription_plans' %}" class="btn btn-primary">
+                                Sign Up to Subscribe
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Premium Plan (Popular) -->
+        <div class="col-md-4">
+            <div class="pricing-card h-100 popular-plan">
+                <div class="popular-badge">MOST POPULAR</div>
+                <div class="pricing-header">
+                    <h3>Premium Commuter</h3>
+                    <h2>$79/mo</h2>
+                    <p>Billed every 30 days</p>
+                </div>
+                <div class="pricing-body p-4">
+                    <div class="plan-duration">
+                        <i class="fas fa-calendar-week me-2"></i>6 days/week • 4 weeks
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong><i class="fas fa-arrow-up me-1"></i>Pickup:</strong>
+                                <div>7:00 AM - 9:00 AM</div>
+                                <div class="location-info">3 pickup locations</div>
+                            </div>
+                            <div>
+                                <strong><i class="fas fa-arrow-down me-1"></i>Drop-off:</strong>
+                                <div>5:30 PM - 7:30 PM</div>
+                                <div class="location-info">5 drop locations</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list mt-3">
+                        <li><i class="fas fa-check"></i> 15 scheduled rides/week</li>
+                        <li><i class="fas fa-check"></i> Flexible timing (±30 min window)</li>
+                        <li><i class="fas fa-check"></i> 5 emergency rides/month</li>
+                        <li><i class="fas fa-check"></i> Premium support</li>
+                    </ul>
+                    
+                    <div class="membership-card mt-3">
+                        <h6><i class="fas fa-id-card me-2"></i>Membership Includes:</h6>
+                        <p>Premium digital pass with QR code<br>
+                        Exclusive partner discounts<br>
+                        Priority customer support</p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user_subscription and user_subscription.plan.name == "Premium Commuter" %}
+                                <button class="btn btn-outline-primary" disabled>Current Plan</button>
+                            {% else %}
+                                <button class="btn btn-primary subscribe-btn" data-plan-id="2">
+                                    Subscribe Now
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'register' %}?next={% url 'subscription_plans' %}" class="btn btn-primary">
+                                Sign Up to Subscribe
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Business Plan -->
+        <div class="col-md-4">
+            <div class="pricing-card h-100">
+                <div class="pricing-header">
+                    <h3>Business Commuter</h3>
+                    <h2>$129/mo</h2>
+                    <p>Billed every 30 days</p>
+                </div>
+                <div class="pricing-body p-4">
+                    <div class="plan-duration">
+                        <i class="fas fa-calendar-week me-2"></i>7 days/week • 4 weeks
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong><i class="fas fa-arrow-up me-1"></i>Pickup:</strong>
+                                <div>Any time 6AM-10AM</div>
+                                <div class="location-info">5 pickup locations</div>
+                            </div>
+                            <div>
+                                <strong><i class="fas fa-arrow-down me-1"></i>Drop-off:</strong>
+                                <div>Any time 4PM-10PM</div>
+                                <div class="location-info">Unlimited drop locations</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <ul class="feature-list mt-3">
+                        <li><i class="fas fa-check"></i> Unlimited scheduled rides</li>
+                        <li><i class="fas fa-check"></i> Fully flexible timing</li>
+                        <li><i class="fas fa-check"></i> 10 emergency rides/month</li>
+                        <li><i class="fas fa-check"></i> Dedicated support</li>
+                    </ul>
+                    
+                    <div class="membership-card mt-3">
+                        <h6><i class="fas fa-id-card me-2"></i>Membership Includes:</h6>
+                        <p>VIP digital pass with QR code<br>
+                        All partner benefits<br>
+                        Personal account manager<br>
+                        Ride statistics dashboard</p>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user_subscription and user_subscription.plan.name == "Business Commuter" %}
+                                <button class="btn btn-outline-primary" disabled>Current Plan</button>
+                            {% else %}
+                                <button class="btn btn-primary subscribe-btn" data-plan-id="3">
+                                    Subscribe Now
+                                </button>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'register' %}?next={% url 'subscription_plans' %}" class="btn btn-primary">
+                                Sign Up to Subscribe
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-md-8 mx-auto text-center">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h3><i class="fas fa-qrcode me-2"></i>About Your Membership Pass</h3>
+                    <p class="lead">All plans include a digital membership pass with unique QR code that gives you:</p>
+                    <div class="row text-start mt-3">
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Instant verification for drivers</li>
+                                <li>Access to premium pickup locations</li>
+                                <li>Quick boarding with QR scan</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul>
+                                <li>Exclusive partner discounts</li>
+                                <li>Ride history tracking</li>
+                                <li>Emergency ride access</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe('{{ stripe_public_key }}');
+    
+    document.querySelectorAll('.subscribe-btn').forEach(button => {
+        button.addEventListener('click', async function() {
+            const planId = this.getAttribute('data-plan-id');
+            const spinner = document.createElement('span');
+            spinner.className = 'spinner-border spinner-border-sm ms-2';
+            this.appendChild(spinner);
+            this.disabled = true;
+            
+            try {
+                const response = await fetch(/subscription/create/$/{planId}/ {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                
+                const result = await stripe.redirectToCheckout({
+                    sessionId: data.session_id
+                });
+                
+                if (result.error) {
+                    alert(result.error.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                spinner.remove();
+                this.disabled = false;
+            }
+        });
+    });
+</script>
+{% endblock %}

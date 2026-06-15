@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Ride Details - RideShare{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="card-title">{{ ride.departure }} to {{ ride.destination }}</h2>
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        <img src="https://via.placeholder.com/60" alt="Driver" class="rounded-circle me-3">
+                        <div>
+                            <h4 class="mb-0">{{ ride.driver.get_full_name|default:ride.driver.username }}</h4>
+                            <p class="text-muted mb-0">Driver</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calendar-alt"></i> Date & Time</h5>
+                            <p>
+                                {{ ride.departure_time|date:"l, F j, Y" }}<br>
+                                {{ ride.departure_time|time:"g:i A" }} - {{ ride.arrival_time|time:"g:i A" }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-car"></i> Vehicle Details</h5>
+                            <p>
+                                {{ ride.car_model }}<br>
+                                License Plate: {{ ride.car_plate }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-map-marker-alt"></i> Route</h5>
+                            <p>
+                                <strong>Departure:</strong> {{ ride.departure }}<br>
+                                <strong>Destination:</strong> {{ ride.destination }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-info-circle"></i> Details</h5>
+                            <p>
+                                <strong>Seats Available:</strong> {{ ride.available_seats }}<br>
+                                <strong>Price per Seat:</strong> ${{ ride.price_per_seat }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if ride.description %}
+                    <div class="mb-4">
+                        <h5><i class="fas fa-comment"></i> Additional Information</h5>
+                        <p>{{ ride.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if reviews %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Driver Reviews</h3>
+                    {% for review in reviews %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>{{ review.reviewer.get_full_name|default:review.reviewer.username }}</strong>
+                                <div class="text-warning">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        {% if review.comment %}
+                        <p class="mt-2">{{ review.comment }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            {% if user.is_authenticated and user != ride.driver %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Book This Ride</h3>
+                    <p class="text-muted">Available seats: {{ ride.available_seats }}</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_seats_booked" class="form-label">Number of Seats</label>
+                            <input type="number" class="form-control" id="id_seats_booked" name="seats_booked" min="1" max="{{ ride.available_seats }}" value="1">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Book Now</button>
+                    </form>
+                </div>
+            </div>
+            {% elif not user.is_authenticated %}
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h4>Want to book this ride?</h4>
+                    <p>Sign in or create an account to book rides and connect with drivers.</p>
+                    <a href="{% url 'login' %}?next={% url 'ride_detail' ride.id %}" class="btn btn-primary me-2">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">Register</a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Price Estimate</h3>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Price per seat:</span>
+                        <span>${{ ride.price_per_seat }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total for 1 seat:</span>
+                        <span>${{ ride.price_per_seat }}</span>
+                    </div>
+                    <hr>
+                    <p class="small text-muted">Payment is made directly to the driver on the day of travel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

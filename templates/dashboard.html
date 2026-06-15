@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - RideShare{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+            <p class="lead">Manage your rides and subscriptions</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'create_ride' %}" class="btn btn-primary me-2">Offer a Ride</a>
+            <a href="{% url 'ride_list' %}" class="btn btn-outline-primary">Find Rides</a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="card-title">Your Subscription</h3>
+                    {% if subscription %}
+                    <div class="alert alert-success">
+                        <h4>{{ subscription.plan.name }}</h4>
+                        <p>Active until {{ subscription.end_date|date:"F d, Y" }}</p>
+                        <p>Price: ${{ subscription.plan.price }}/month</p>
+                        <a href="{% url 'cancel_subscription' %}" class="btn btn-sm btn-outline-danger">Cancel</a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <p>You don't have an active subscription.</p>
+                        <a href="{% url 'subscription_plans' %}" class="btn btn-sm btn-primary">View Plans</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Upcoming Rides as Driver</h3>
+                    {% if upcoming_rides_as_driver %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Route</th>
+                                    <th>Date & Time</th>
+                                    <th>Seats</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ride in upcoming_rides_as_driver %}
+                                <tr>
+                                    <td>{{ ride.departure }} to {{ ride.destination }}</td>
+                                    <td>{{ ride.departure_time|date:"M d, Y H:i" }}</td>
+                                    <td>{{ ride.available_seats }}</td>
+                                    <td>${{ ride.price_per_seat }}</td>
+                                    <td>
+                                        <a href="{% url 'ride_detail' ride.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        You don't have any upcoming rides as a driver. <a href="{% url 'create_ride' %}">Offer a ride now</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Upcoming Rides as Passenger</h3>
+                    {% if upcoming_rides_as_passenger %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Route</th>
+                                    <th>Driver</th>
+                                    <th>Date & Time</th>
+                                    <th>Seats Booked</th>
+                                    <th>Total Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in upcoming_rides_as_passenger %}
+                                <tr>
+                                    <td>{{ booking.ride.departure }} to {{ booking.ride.destination }}</td>
+                                    <td>{{ booking.ride.driver.get_full_name|default:booking.ride.driver.username }}</td>
+                                    <td>{{ booking.ride.departure_time|date:"M d, Y H:i" }}</td>
+                                    <td>{{ booking.seats_booked }}</td>
+                                    <td>${{ booking.total_price }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                            {{ booking.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'ride_detail' booking.ride.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        You don't have any upcoming rides as a passenger. <a href="{% url 'ride_list' %}">Find rides now</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Create New Ride - RideShare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0"><i class="fas fa-car me-2"></i>Create New Ride</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Departure and Destination -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_departure" class="form-label">Departure Location</label>
+                                <input type="text" class="form-control" id="id_departure" name="departure" 
+                                       value="{{ form.departure.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please provide a departure location.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_destination" class="form-label">Destination</label>
+                                <input type="text" class="form-control" id="id_destination" name="destination" 
+                                       value="{{ form.destination.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please provide a destination.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_departure_time" class="form-label">Departure Time</label>
+                                <input type="datetime-local" class="form-control" id="id_departure_time" 
+                                       name="departure_time" value="{{ form.departure_time.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please select a departure time.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_arrival_time" class="form-label">Estimated Arrival Time</label>
+                                <input type="datetime-local" class="form-control" id="id_arrival_time" 
+                                       name="arrival_time" value="{{ form.arrival_time.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please select an arrival time.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Car Details -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="id_available_seats" class="form-label">Available Seats</label>
+                                <input type="number" class="form-control" id="id_available_seats" 
+                                       name="available_seats" min="1" max="10" 
+                                       value="{{ form.available_seats.value|default:'1' }}" required>
+                                <div class="invalid-feedback">
+                                    Please enter a valid number of seats (1-10).
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="id_price_per_seat" class="form-label">Price per Seat ($)</label>
+                                <input type="number" class="form-control" id="id_price_per_seat" 
+                                       name="price_per_seat" min="1" step="0.01" 
+                                       value="{{ form.price_per_seat.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please enter a valid price.
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="id_car_model" class="form-label">Car Model</label>
+                                <input type="text" class="form-control" id="id_car_model" 
+                                       name="car_model" value="{{ form.car_model.value|default:'' }}" required>
+                                <div class="invalid-feedback">
+                                    Please provide your car model.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- License Plate -->
+                        <div class="mb-3">
+                            <label for="id_car_plate" class="form-label">License Plate</label>
+                            <input type="text" class="form-control" id="id_car_plate" 
+                                   name="car_plate" value="{{ form.car_plate.value|default:'' }}" required>
+                            <div class="invalid-feedback">
+                                Please provide your license plate number.
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div class="mb-3">
+                            <label for="id_description" class="form-label">Additional Information</label>
+                            <textarea class="form-control" id="id_description" name="description" 
+                                      rows="3">{{ form.description.value|default:'' }}</textarea>
+                            <small class="text-muted">Any special instructions or notes for passengers</small>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-1"></i> Create Ride
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Form Validation Script -->
+<script>
+// Client-side form validation
+(function () {
+    'use strict'
+    
+    // Fetch all the forms we want to apply custom Bootstrap validation styles to
+    const forms = document.querySelectorAll('.needs-validation')
+    
+    // Loop over them and prevent submission
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %}
